@@ -1,0 +1,19 @@
+# Seasonal FX Card — example for a wall kiosk
+# Add this card once, at the end of any section on the kiosk view.
+type: custom:seasonal-fx-card
+intensity: 6
+bird_intensity: 5
+bird_size: 1.1
+max_cards: 4
+evening_hour: 18
+min_width: 900            # keep phones and narrow screens clean
+birthdays:
+  - name: Asha
+    date: 1996-12-23
+    entity: person.asha
+  - name: Ravi
+    date: 03-14
+    entity: person.ravi
+# Optional: let helpers and automations control it
+theme_entity: input_select.seasonal_theme
+intensity_entity: input_number.seasonal_intensity
