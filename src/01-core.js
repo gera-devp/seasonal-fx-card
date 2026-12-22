@@ -3,7 +3,7 @@
  * Festival overlays, family birthdays and natural Indian birds on top of your dashboard.
  * https://github.com/gera-devp/seasonal-fx-card — MIT licence
  */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const ELEMENT = 'seasonal-fx-card';
 const EDITOR = 'seasonal-fx-card-editor';
 

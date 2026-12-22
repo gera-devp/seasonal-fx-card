@@ -3,7 +3,7 @@
  * Festival overlays, family birthdays and natural Indian birds on top of your dashboard.
  * https://github.com/gera-devp/seasonal-fx-card — MIT licence
  */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const ELEMENT = 'seasonal-fx-card';
 const EDITOR = 'seasonal-fx-card-editor';
 
@@ -1883,10 +1883,10 @@ const SPECIES = {
     beak: { type: 'cone', len: 0.13, color: '#f2c12e' },
     eye: { iris: '#6b3e1a', size: 0.026, skin: '#f2c12e' },
     wing: { color: '#5c3d2a', dark: '#1d1815', span: 0.78, chord: 1, shape: 'round', patch: '#f6f2ea', tipExt: 0.04 },
-    tail: { type: 'short', len: 0.27, color: '#1d1915', tip: '#f4f0ea', angle: 0.13 },
-    legs: { color: '#e9b62c', len: 0.17 },
+    tail: { type: 'short', len: 0.27, color: '#1d1915', tip: '#f4f0ea', angle: 0.22 },
+    legs: { color: '#e9b62c', len: 0.17, crouch: 0.75 },
     fl: { style: 'bound', hz: 7, speed: 150, amp: 0.95, upFold: 0.6, agility: 2.4 },
-    perch: { pitch: -0.22, t: [8, 22], chance: 0.7, hop: true, flick: false },
+    perch: { pitch: -0.42, t: [8, 22], chance: 0.7, hop: true, flick: false },
   },
   bulbul: {
     name: 'Red-vented bulbul', L: 30, flock: [1, 2],
@@ -1895,10 +1895,10 @@ const SPECIES = {
     beak: { type: 'thin', len: 0.09, color: '#151515' },
     eye: { iris: '#1b1310', size: 0.026 },
     wing: { color: '#47392e', dark: '#2a211b', span: 0.7, chord: 1, shape: 'round', tipExt: 0.02 },
-    tail: { type: 'medium', len: 0.4, color: '#2e241d', tip: '#efe9dc', angle: 0.22 },
-    legs: { color: '#2a2522', len: 0.15 },
+    tail: { type: 'medium', len: 0.4, color: '#2e241d', tip: '#efe9dc', angle: 0.3 },
+    legs: { color: '#2a2522', len: 0.15, crouch: 0.6 },
     fl: { style: 'bound', hz: 9, speed: 130, amp: 1, upFold: 0.55, agility: 2.6 },
-    perch: { pitch: -0.38, t: [6, 18], chance: 0.7, hop: true, flick: true },
+    perch: { pitch: -0.55, t: [6, 18], chance: 0.7, hop: true, flick: true },
   },
   sunbird: {
     name: 'Purple sunbird', L: 21, flock: [1, 1],
@@ -1907,10 +1907,10 @@ const SPECIES = {
     beak: { type: 'curved', len: 0.26, color: '#111' },
     eye: { size: 0.024 },
     wing: { color: '#2b2142', dark: '#17111f', span: 0.62, chord: 0.9, shape: 'round', tipExt: 0.02 },
-    tail: { type: 'short', len: 0.28, color: '#1c1430', angle: 0.1 },
-    legs: { color: '#222', len: 0.12 },
+    tail: { type: 'short', len: 0.28, color: '#1c1430', angle: 0.15 },
+    legs: { color: '#222', len: 0.12, crouch: 0.65 },
     fl: { style: 'hover', hz: 26, speed: 165, amp: 1.05, upFold: 0.7, agility: 3.2 },
-    perch: { pitch: -0.3, t: [4, 10], chance: 0.55, hop: true, flick: true },
+    perch: { pitch: -0.45, t: [4, 10], chance: 0.55, hop: true, flick: true },
   },
   parakeet: {
     name: 'Rose-ringed parakeet', L: 34, flock: [1, 3],
@@ -1919,10 +1919,10 @@ const SPECIES = {
     beak: { type: 'hook', len: 0.12, color: '#d32f2f' },
     eye: { iris: '#f2eccf', size: 0.026 },
     wing: { color: '#3f9d46', dark: '#1f6b2a', span: 0.86, chord: 0.85, shape: 'point', tipExt: 0.08 },
-    tail: { type: 'long', len: 1.0, color: '#5cb04f', tip: '#a9d78a', angle: 0.4 },
-    legs: { color: '#8a8a8a', len: 0.08, zygo: true },
+    tail: { type: 'long', len: 1.0, color: '#5cb04f', tip: '#a9d78a', angle: 0.45 },
+    legs: { color: '#8a8a8a', len: 0.08, zygo: true, crouch: 0.85 },
     fl: { style: 'steady', hz: 10, speed: 210, amp: 0.85, upFold: 0.7, agility: 2.2 },
-    perch: { pitch: -0.7, t: [8, 20], chance: 0.5, hop: false, flick: false },
+    perch: { pitch: -0.75, t: [8, 20], chance: 0.5, hop: false, flick: false },
   },
   hoopoe: {
     name: 'Eurasian hoopoe', L: 34, flock: [1, 1],
@@ -1931,10 +1931,10 @@ const SPECIES = {
     beak: { type: 'curved', len: 0.28, color: '#2b2620' },
     eye: { size: 0.024 },
     wing: { color: '#1c1a18', dark: '#121110', span: 0.82, chord: 1.15, shape: 'round', bars: true, tipExt: 0.04 },
-    tail: { type: 'medium', len: 0.32, color: '#1a1816', band: '#f4efe6', angle: 0.1 },
-    legs: { color: '#3a3a3a', len: 0.13 },
+    tail: { type: 'medium', len: 0.32, color: '#1a1816', band: '#f4efe6', angle: 0.15 },
+    legs: { color: '#3a3a3a', len: 0.13, crouch: 0.7 },
     fl: { style: 'undulate', hz: 5, speed: 110, amp: 1.1, upFold: 0.55, agility: 2 },
-    perch: { pitch: -0.15, t: [8, 20], chance: 0.6, hop: true, flick: false, crest: true },
+    perch: { pitch: -0.3, t: [8, 20], chance: 0.6, hop: true, flick: false, crest: true },
   },
   beeeater: {
     name: 'Green bee-eater', L: 26, flock: [1, 3],
@@ -1943,10 +1943,10 @@ const SPECIES = {
     beak: { type: 'pointed', len: 0.24, color: '#141414' },
     eye: { iris: '#c62828', size: 0.024 },
     wing: { color: '#55b04f', dark: '#2f6a22', span: 0.88, chord: 0.8, shape: 'point', tipExt: 0.1 },
-    tail: { type: 'pins', len: 0.33, pins: 0.26, color: '#4e9a3d', angle: 0.28 },
-    legs: { color: '#333', len: 0.07 },
+    tail: { type: 'pins', len: 0.33, pins: 0.26, color: '#4e9a3d', angle: 0.35 },
+    legs: { color: '#333', len: 0.07, crouch: 0.85 },
     fl: { style: 'glide', hz: 9, speed: 150, amp: 0.85, upFold: 0.7, agility: 3 },
-    perch: { pitch: -0.42, t: [6, 16], chance: 0.65, hop: false, flick: true },
+    perch: { pitch: -0.55, t: [6, 16], chance: 0.65, hop: false, flick: true },
   },
   kingfisher: {
     name: 'White-throated kingfisher', L: 32, flock: [1, 1],
@@ -1955,10 +1955,10 @@ const SPECIES = {
     beak: { type: 'dagger', len: 0.3, color: '#e53935' },
     eye: { size: 0.026 },
     wing: { color: '#1789cc', dark: '#0d4a9a', span: 0.66, chord: 0.95, shape: 'round', patch: '#ffffff', coverts: '#4a2412', tipExt: 0.02 },
-    tail: { type: 'short', len: 0.27, color: '#1a8fd0', angle: 0.12 },
-    legs: { color: '#e53935', len: 0.06 },
+    tail: { type: 'short', len: 0.27, color: '#1a8fd0', angle: 0.2 },
+    legs: { color: '#e53935', len: 0.06, crouch: 0.95 },
     fl: { style: 'steady', hz: 13, speed: 240, amp: 0.8, upFold: 0.7, agility: 2.6 },
-    perch: { pitch: -0.5, t: [8, 20], chance: 0.6, hop: false, flick: true },
+    perch: { pitch: -0.6, t: [8, 20], chance: 0.6, hop: false, flick: true },
   },
   drongo: {
     name: 'Black drongo', L: 32, flock: [1, 1],
@@ -1967,10 +1967,10 @@ const SPECIES = {
     beak: { type: 'small', len: 0.1, color: '#111' },
     eye: { iris: '#b71c1c', size: 0.024 },
     wing: { color: '#15171b', dark: '#0b0c0e', span: 0.84, chord: 0.9, shape: 'point', tipExt: 0.06 },
-    tail: { type: 'fork', len: 0.66, color: '#121418', angle: 0.28 },
-    legs: { color: '#111', len: 0.1 },
+    tail: { type: 'fork', len: 0.66, color: '#121418', angle: 0.35 },
+    legs: { color: '#111', len: 0.1, crouch: 0.7 },
     fl: { style: 'glide', hz: 8, speed: 185, amp: 0.9, upFold: 0.65, agility: 3.2 },
-    perch: { pitch: -0.62, t: [6, 16], chance: 0.65, hop: false, flick: true },
+    perch: { pitch: -0.75, t: [6, 16], chance: 0.65, hop: false, flick: true },
   },
   swallow: {
     name: 'Barn swallow', L: 26, flock: [2, 4],
@@ -1979,10 +1979,10 @@ const SPECIES = {
     beak: { type: 'small', len: 0.06, color: '#111' },
     eye: { size: 0.024 },
     wing: { color: '#1b2563', dark: '#0f1640', span: 1.15, chord: 0.66, shape: 'point', tipExt: 0.22 },
-    tail: { type: 'swallow', len: 0.42, color: '#1a2461', angle: 0.05 },
-    legs: { color: '#333', len: 0.05 },
+    tail: { type: 'swallow', len: 0.42, color: '#1a2461', angle: 0.08 },
+    legs: { color: '#333', len: 0.05, crouch: 0.9 },
     fl: { style: 'swoop', hz: 6, speed: 230, amp: 0.8, upFold: 0.75, agility: 3.4 },
-    perch: { pitch: -0.15, t: [5, 12], chance: 0.35, hop: false, flick: false },
+    perch: { pitch: -0.25, t: [5, 12], chance: 0.35, hop: false, flick: false },
   },
   koel: {
     name: 'Asian koel', L: 40, flock: [1, 1],
@@ -1991,10 +1991,10 @@ const SPECIES = {
     beak: { type: 'cone', len: 0.14, color: '#a8c97a' },
     eye: { iris: '#d32f2f', size: 0.025 },
     wing: { color: '#121316', dark: '#09090b', span: 0.86, chord: 1, shape: 'round', tipExt: 0.04 },
-    tail: { type: 'long', len: 0.7, color: '#111214', angle: 0.34 },
-    legs: { color: '#5a6b7a', len: 0.12 },
+    tail: { type: 'long', len: 0.7, color: '#111214', angle: 0.4 },
+    legs: { color: '#5a6b7a', len: 0.12, crouch: 0.6 },
     fl: { style: 'steady', hz: 6, speed: 170, amp: 0.85, upFold: 0.6, agility: 2 },
-    perch: { pitch: -0.36, t: [8, 20], chance: 0.55, hop: false, flick: false },
+    perch: { pitch: -0.5, t: [8, 20], chance: 0.55, hop: false, flick: false },
   },
   robin: {
     name: 'Indian robin', L: 24, flock: [1, 1],
@@ -2004,9 +2004,9 @@ const SPECIES = {
     eye: { size: 0.026 },
     wing: { color: '#24221f', dark: '#141312', span: 0.66, chord: 1, shape: 'round', shoulder: '#f3f3f1', tipExt: 0.02 },
     tail: { type: 'cocked', len: 0.37, color: '#1b1a19', angle: -0.85 },
-    legs: { color: '#2b2b2b', len: 0.17 },
+    legs: { color: '#2b2b2b', len: 0.17, crouch: 0.75 },
     fl: { style: 'bound', hz: 12, speed: 120, amp: 1, upFold: 0.55, agility: 2.8 },
-    perch: { pitch: -0.26, t: [6, 16], chance: 0.7, hop: true, flick: true },
+    perch: { pitch: -0.35, t: [6, 16], chance: 0.7, hop: true, flick: true },
   },
   owlet: {
     name: 'Spotted owlet', L: 28, flock: [1, 1],
@@ -2016,7 +2016,7 @@ const SPECIES = {
     eye: { iris: '#f7d23b', size: 0.05 },
     wing: { color: '#76624e', dark: '#5a4938', span: 0.84, chord: 1.3, shape: 'round', spots: true, tipExt: 0 },
     tail: { type: 'short', len: 0.15, color: '#6e5c49', angle: 0.3 },
-    legs: { color: '#dccfb6', len: 0.08 },
+    legs: { color: '#dccfb6', len: 0.08, crouch: 0.6 },
     fl: { style: 'owl', hz: 5, speed: 105, amp: 0.9, upFold: 0.7, agility: 1.8 },
     perch: { pitch: -1.0, t: [40, 120], chance: 0.92, hop: false, flick: false, owl: true },
   },
@@ -2050,6 +2050,10 @@ class Bird {
     this.hopT = rand(2, 6); this.hop = null; this.crest = 0; this.crestT = rand(2, 8);
     this.leader = o.leader || null; this.off = o.off || [0, 0];
     this.speedMul = rand(0.92, 1.08);
+    this.breathPh = rand(0, TAU); this.ruffle = 0; this.ruffleT = rand(6, 16);
+    this.front = false; this.frontK = 0; this.turn = 0; this.turnTarget = 0; this.turnT = rand(1, 3);
+    this.tilt = 0; this.tiltTarget = 0; this.tiltT = rand(2, 5); this.bobT = rand(4, 10); this.bobA = 0; this.blinkA = 0;
+    this.footX = null; this.footY = null; this.hopLift = 0;
   }
 
   plan(allowPerch) {
@@ -2076,7 +2080,13 @@ class Bird {
     const L = this.L, [rx, ry] = this._footRoot();
     const wx = this.dir * L * (Math.cos(pitch) * rx - Math.sin(pitch) * ry);
     const wy = L * (Math.sin(pitch) * rx + Math.cos(pitch) * ry);
-    return { x: fx2 - wx, y: fy2 - wy - L * this.sp.legs.len };
+    return { x: fx2 - wx, y: fy2 - wy - L * this.sp.legs.len * (this.sp.legs.crouch || 0.7) };
+  }
+  _perchFoot() {
+    const g = this.goal;
+    if (!g || g.type !== 'perch' || !g.cs.alive) return null;
+    const x = g.cs.r.left + g.ox;
+    return { x, y: this.fx.surfaceY(g.cs, x) };
   }
   _perchPoint() {
     const g = this.goal;
@@ -2093,6 +2103,8 @@ class Bird {
   takeoff(maybePerch) {
     const fx = this.fx, s = fx.s, sp = this.sp;
     this._snowPuff(5);
+    if (this.front) { const p = this._perchPoint(); if (p) { this.x = p.x; this.y = p.y; } this.front = false; this.frontK = 0; }
+    this.footX = null;
     fx.release(this);
     this.state = 'fly';
     if (Math.random() < 0.6) this.dir = this.dir; else this.dir = -this.dir;
@@ -2226,14 +2238,32 @@ class Bird {
       hy = -Math.sin(u * Math.PI) * 6 * s * (this.L / (30 * s));
       if (u >= 1) { this.hop = null; fx.release(this); fx.occupy(g.cs, g.ox - this.L * 0.5, g.ox + this.L * 0.5, this); }
     }
-    const pp = this._perchPoint();
-    this.x = pp.x; this.y = pp.y + hy;
+    const pp = this._perchPoint(), ft = this._perchFoot();
+    this.footX = ft.x; this.footY = ft.y; this.hopLift = clamp(-hy / (6 * s), 0, 1);
+    if (sp.perch.owl) { this.front = true; this.frontK = Math.min(1, this.frontK + dt * 4); this.x = ft.x; this.y = ft.y; }
+    else { this.x = pp.x; this.y = pp.y + hy; }
+    this.breathPh += dt * (sp.perch.owl ? 1.6 : 2.6);
+    this.ruffleT -= dt;
+    if (this.ruffleT <= 0) { this.ruffle = 0.35; this.ruffleT = rand(8, 22); }
+    if (this.ruffle > 0) this.ruffle -= dt;
+    if (sp.perch.owl) {
+      this.turnT -= dt;
+      if (this.turnT <= 0) { this.turnTarget = pick([-1, -0.6, 0, 0, 0, 0.55, 1]); this.turnT = rand(1.2, 4.5); }
+      this.turn += (this.turnTarget - this.turn) * Math.min(1, dt * 7);
+      this.tiltT -= dt;
+      if (this.tiltT <= 0) { this.tiltTarget = Math.random() < 0.45 ? rand(-0.38, 0.38) : 0; this.tiltT = rand(1.5, 4.5); }
+      this.tilt += (this.tiltTarget - this.tilt) * Math.min(1, dt * 4);
+      this.bobT -= dt;
+      if (this.bobT <= 0) { this.bobA = 1; this.bobT = rand(6, 16); }
+      this.bobA = Math.max(0, this.bobA - dt * 1.4);
+      if (this.blink > 0) this.blinkA = Math.sin(Math.PI * clamp(1 - this.blink / 0.4, 0, 1)); else this.blinkA = 0;
+    }
     // behaviours
     this.blinkT -= dt;
     if (this.blinkT <= 0) { this.blink = sp.perch.owl ? 0.4 : 0.12; this.blinkT = rand(2, 6); }
     if (this.blink > 0) this.blink -= dt;
     this.lookT -= dt;
-    if (this.lookT <= 0) {
+    if (this.lookT <= 0 && !sp.perch.owl) {
       if (this.look === 1 && !this.preen) { this.look = -1; this.lookT = sp.perch.owl ? rand(1.5, 4) : rand(0.35, 1.3); }
       else { this.look = 1; this.lookT = sp.perch.owl ? rand(3, 8) : rand(1.5, 5); }
     }
@@ -2307,9 +2337,12 @@ function birdBody(ctx, b) {
   g.addColorStop(0, B.back); g.addColorStop(0.45, B.back); g.addColorStop(1, B.belly);
   ctx.fillStyle = g;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.1 / b.L; ctx.stroke();
   ctx.save();
   ctx.clip();
+  const lit = ctx.createLinearGradient(0, -0.2 * h, 0, 0.18 * h);
+  lit.addColorStop(0, 'rgba(255,255,255,0.2)'); lit.addColorStop(0.4, 'rgba(255,255,255,0)');
+  lit.addColorStop(0.75, 'rgba(0,0,0,0)'); lit.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = lit; ctx.fillRect(-0.45, -0.3 * h, 0.9, 0.55 * h);
   if (B.sheen) { ctx.fillStyle = B.sheen; ctx.globalAlpha = 0.32; ctx.beginPath(); ctx.ellipse(-0.02, -0.12 * h, 0.2, 0.05 * h, -0.08, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
   if (B.scaly) { ctx.strokeStyle = 'rgba(230,220,200,0.22)'; ctx.lineWidth = 0.012; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(0.12 - i * 0.07, 0.02 + (i % 2) * 0.03, 0.04, 0.2, Math.PI - 0.2); ctx.stroke(); } }
   if (B.bars) { ctx.strokeStyle = 'rgba(110,85,60,0.55)'; ctx.lineWidth = 0.018; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(0.16 - i * 0.07, 0.02 + i * 0.012); ctx.lineTo(0.11 - i * 0.07, 0.06 + i * 0.012); ctx.stroke(); } }
@@ -2368,22 +2401,39 @@ function birdTail(ctx, b) {
 
 function birdLegs(ctx, b) {
   const sp = b.sp, Lg = sp.legs, [rx, ry] = [0.03, 0.11 * (sp.body.h || 1)];
-  const k = b.state === 'perched' ? 1 : b.legs;
+  const perched = b.state === 'perched';
+  const k = perched ? 1 : b.legs;
   if (k <= 0.02) return;
-  ctx.strokeStyle = Lg.color; ctx.lineWidth = 0.022;
+  const len = Lg.len * k * (perched ? (Lg.crouch || 0.7) : 1);
+  const lean = perched ? 0.12 : 0.45;
+  ctx.strokeStyle = Lg.color;
   for (const dx of [-0.035, 0.03]) {
     ctx.save();
     ctx.translate(rx + dx, ry);
-    ctx.rotate(-b.pitch + (b.state === 'land' ? 0.45 : 0));
-    const len = Lg.len * k;
+    ctx.rotate(-b.pitch + lean);
+    ctx.lineWidth = 0.026;
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, len); ctx.stroke();
-    ctx.lineWidth = 0.016;
+    ctx.translate(0, len);
+    ctx.rotate(-lean);                       // toes lie along the edge
+    ctx.lineWidth = 0.019;
     ctx.beginPath();
-    if (Lg.zygo) { ctx.moveTo(0, len); ctx.lineTo(0.05, len + 0.01); ctx.moveTo(0, len); ctx.lineTo(0.04, len + 0.03); ctx.moveTo(0, len); ctx.lineTo(-0.04, len + 0.01); ctx.moveTo(0, len); ctx.lineTo(-0.035, len + 0.03); }
-    else { ctx.moveTo(0, len); ctx.lineTo(0.06, len + 0.005); ctx.moveTo(0, len); ctx.lineTo(0.045, len + 0.02); ctx.moveTo(0, len); ctx.lineTo(-0.045, len + 0.008); }
+    if (Lg.zygo) {
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(0.04, 0, 0.055, 0.02);
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(0.03, 0.005, 0.04, 0.026);
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(-0.035, 0, -0.05, 0.02);
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(-0.025, 0.005, -0.035, 0.026);
+    } else {
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(0.05, -0.002, 0.07, 0.02);     // front toes curl over the edge
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(0.035, 0.002, 0.05, 0.026);
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(-0.035, -0.002, -0.05, 0.016); // hind toe
+    }
     ctx.stroke();
     ctx.restore();
-    ctx.lineWidth = 0.022;
+  }
+  if (perched) {
+    // belly feathers fluffed over the top of the legs
+    ctx.fillStyle = sp.body.belly;
+    ctx.beginPath(); ctx.ellipse(rx, ry + 0.05, 0.09, 0.045, 0, 0, TAU); ctx.fill();
   }
 }
 
@@ -2433,7 +2483,6 @@ function birdWing(ctx, b, near, phaseOffset) {
   ctx.fillStyle = g;
   ctx.fill();
   if (!near) return;
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1 / b.L; ctx.stroke();
   ctx.save();
   ctx.clip();
   ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 0.009;
@@ -2480,7 +2529,6 @@ function birdHead(ctx, b) {
   g.addColorStop(0, shade(H.color, 0.18)); g.addColorStop(1, H.color);
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.arc(0, 0, hr, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.1 / b.L; ctx.stroke();
   if (sp.body.sheen) { ctx.fillStyle = sp.body.sheen; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.ellipse(-hr * 0.1, -hr * 0.45, hr * 0.6, hr * 0.28, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
   ctx.save();
   ctx.beginPath(); ctx.arc(0, 0, hr, 0, TAU); ctx.clip();
@@ -2537,11 +2585,105 @@ function birdHead(ctx, b) {
   ctx.restore();
 }
 
+function drawPerchShadow(ctx, b) {
+  if (b.state !== 'perched' || b.footX == null) return;
+  const L = b.L, w = L * (b.front ? 0.42 : 0.36), a = 1 - b.hopLift * 0.7;
+  const sh = glowSprite('0,0,0');
+  ctx.save();
+  ctx.globalAlpha = 0.5 * a;                                   // contact shadow on the edge
+  ctx.drawImage(sh, b.footX - w, b.footY - L * 0.05, w * 2, L * 0.1);
+  ctx.globalAlpha = 0.22 * a;                                  // soft shade on the card face below
+  ctx.drawImage(sh, b.footX - w * 1.2, b.footY - L * 0.02, w * 2.4, L * 0.32);
+  ctx.restore();
+}
+
+function drawOwletFront(ctx, b) {
+  const L = b.L, tr = b.turn || 0;
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.scale(L * (0.35 + 0.65 * b.frontK), L);
+  const br = Math.sin(b.breathPh || 0), sh = b.ruffle > 0 ? Math.sin(b.ruffle * 45) * 0.04 * (b.ruffle / 0.35) : 0;
+  ctx.scale(1 + br * 0.008 + sh, 1 + br * 0.014 - sh);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // tail tip behind the feet
+  ctx.fillStyle = '#5c4b3a';
+  ctx.beginPath(); ctx.moveTo(-0.07, -0.08); ctx.lineTo(0.07, -0.08); ctx.lineTo(0.045, 0.06); ctx.lineTo(-0.045, 0.06); ctx.closePath(); ctx.fill();
+  // body
+  const g = ctx.createRadialGradient(-0.05, -0.45, 0.05, 0, -0.36, 0.42);
+  g.addColorStop(0, '#8d7963'); g.addColorStop(1, '#5f4e3d');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -0.36, 0.31, 0.37, 0, 0, TAU); ctx.fill();
+  const bg = ctx.createLinearGradient(0, -0.6, 0, -0.02);
+  bg.addColorStop(0, '#f1e9db'); bg.addColorStop(1, '#d9ccb5');
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, -0.31, 0.24, 0.29, 0, 0, TAU); ctx.fill();
+  // mottled brown streaks on the breast
+  ctx.fillStyle = 'rgba(122,96,70,0.7)';
+  for (let row = 0; row < 6; row++) {
+    const y = -0.52 + row * 0.072, half = 0.2 * Math.sqrt(Math.max(0, 1 - Math.pow((y + 0.31) / 0.3, 2)));
+    for (let i = 0; i < 5; i++) {
+      const x = -half + ((i + 0.5 + ((row % 2) ? 0.5 : 0)) / 5.5) * half * 2;
+      if (Math.abs(x) > half) continue;
+      ctx.beginPath(); ctx.ellipse(x, y + ((i * 7 + row * 3) % 5) * 0.004, 0.022, 0.012, (i - 2) * 0.15, 0, TAU); ctx.fill();
+    }
+  }
+  // folded wings at the sides
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 0.235, -0.35); ctx.rotate(d * 0.12);
+    const wg = ctx.createLinearGradient(0, -0.3, 0, 0.3); wg.addColorStop(0, '#7b6751'); wg.addColorStop(1, '#55452f');
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.ellipse(0, 0, 0.11, 0.3, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(246,240,228,0.85)';
+    [[0, -0.18], [-0.03, -0.07], [0.03, 0.02], [0, 0.11], [-0.03, 0.19]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 0.016, 0, TAU); ctx.fill(); });
+    ctx.restore();
+  }
+  // feathered feet gripping the edge, talons over the front
+  for (const d of [-1, 1]) {
+    ctx.fillStyle = '#e4d7bf'; ctx.beginPath(); ctx.ellipse(d * 0.085, -0.035, 0.055, 0.042, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#34302b'; ctx.lineWidth = 0.02;
+    for (const tx of [-0.035, 0, 0.035]) { const x0 = d * 0.085 + tx; ctx.beginPath(); ctx.moveTo(x0, -0.01); ctx.quadraticCurveTo(x0 + tx * 0.4, 0.008, x0 + tx * 0.5, 0.032); ctx.stroke(); }
+  }
+  // head: swivels (features slide and the far side narrows), tilts and bobs
+  ctx.save();
+  ctx.translate(0, -0.75 - Math.sin((1 - b.bobA) * Math.PI * 4) * 0.035 * b.bobA);
+  ctx.rotate(b.tilt || 0);
+  const hg = ctx.createRadialGradient(-0.07, -0.1, 0.03, 0, 0, 0.3);
+  hg.addColorStop(0, '#907c65'); hg.addColorStop(1, '#675543');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(0, 0, 0.28, 0.255, 0, 0, TAU); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 0.28, 0.255, 0, 0, TAU); ctx.clip();
+  ctx.fillStyle = 'rgba(248,243,232,0.9)';
+  [[-0.16, -0.15], [-0.06, -0.2], [0.05, -0.21], [0.15, -0.15], [-0.22, -0.04], [0.22, -0.04], [0, -0.12], [-0.11, -0.08], [0.11, -0.08]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x + tr * 0.05, y, 0.016, 0, TAU); ctx.fill(); });
+  const fx = tr * 0.075;
+  ctx.strokeStyle = '#f6f1e6'; ctx.lineWidth = 0.03; ctx.beginPath(); ctx.arc(fx, 0.09, 0.12, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke();   // white throat band
+  for (const d of [-1, 1]) {
+    const sc = 1 - Math.max(0, d * tr) * 0.4;
+    const ex = fx + d * 0.105 * (1 - 0.2 * Math.abs(tr)) * (d * tr > 0 ? 1.05 : 0.92), ey = 0.01;
+    ctx.fillStyle = '#e8ddc9'; ctx.beginPath(); ctx.ellipse(ex, ey + 0.005, 0.115 * sc, 0.125, 0, 0, TAU); ctx.fill();   // facial disc
+    ctx.strokeStyle = '#fbf8f1'; ctx.lineWidth = 0.036;                                                           // white brow
+    ctx.beginPath(); ctx.moveTo(ex + d * 0.1 * sc, ey - 0.085); ctx.quadraticCurveTo(ex, ey - 0.135, fx + d * 0.012, ey - 0.03); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, 0.068 * sc, 0.068, 0, 0, TAU); ctx.clip();
+    ctx.fillStyle = '#f5cf2f'; ctx.fillRect(ex - 0.08, ey - 0.08, 0.16, 0.16);
+    ctx.fillStyle = '#0d0b08'; ctx.beginPath(); ctx.ellipse(ex + tr * 0.012, ey + 0.004, 0.04 * sc, 0.042, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(ex - 0.018 * sc, ey - 0.022, 0.013, 0, TAU); ctx.fill();
+    if (b.blinkA > 0) { ctx.fillStyle = '#76634f'; ctx.fillRect(ex - 0.08, ey - 0.075, 0.16, 0.15 * b.blinkA); }   // eyelid
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(80,60,20,0.5)'; ctx.lineWidth = 0.008; ctx.beginPath(); ctx.ellipse(ex, ey, 0.068 * sc, 0.068, 0, 0, TAU); ctx.stroke();
+  }
+  ctx.fillStyle = '#d9c58b';
+  ctx.beginPath(); ctx.moveTo(fx - 0.026, 0.045); ctx.lineTo(fx + 0.026, 0.045); ctx.quadraticCurveTo(fx + 0.012, 0.1, fx, 0.118); ctx.quadraticCurveTo(fx - 0.012, 0.1, fx - 0.026, 0.045); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+  ctx.restore();
+}
+
 function drawBird(ctx, b) {
+  drawPerchShadow(ctx, b);
+  if (b.front) { drawOwletFront(ctx, b); return; }
   ctx.save();
   ctx.translate(b.x, b.y);
   ctx.scale(b.dir * b.L, b.L);
   ctx.rotate(b.pitch);
+  if (b.state === 'perched') {
+    const br = Math.sin(b.breathPh || 0), sh = b.ruffle > 0 ? Math.sin(b.ruffle * 45) * 0.05 * (b.ruffle / 0.35) : 0;
+    ctx.scale(1 + br * 0.008 + sh, 1 + br * 0.014 - sh * 0.6);
+  }
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const flying = b.state !== 'perched';
   const open = flying && b.fold < 0.5;
@@ -2617,7 +2759,9 @@ class BirdSystem {
     b.goal = { type: 'perch', cs, ox };
     this.fx.occupy(cs, ox - b.L * 0.5, ox + b.L * 0.5, b);
     b.state = 'perched'; b.perchT = 1e9; b.pitch = sp.perch.pitch; b.fold = 1; b.legs = 1;
-    const p = b._perchPoint(); if (p) { b.x = p.x; b.y = p.y; }
+    const p = b._perchPoint(), f = b._perchFoot(); if (p) { b.x = p.x; b.y = p.y; }
+    if (f) { b.footX = f.x; b.footY = f.y; }
+    if (sp.perch.owl) { b.front = true; b.frontK = 1; b.x = f.x; b.y = f.y; }
     this.birds.push(b);
     return b;
   }

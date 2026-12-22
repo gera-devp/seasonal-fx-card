@@ -152,6 +152,11 @@ For example, an automation can turn effects down at night by setting `input_numb
 
 Everything is drawn on one transparent canvas above the cards (below dialogs) that ignores taps. Particle counts follow the intensity, near snowflakes use a pre-rendered soft sprite, and fireworks use additive blending. The card finds your cards every 3 seconds and follows their positions four times a second. When no festival is on and no bird is visible, the animation loop stops and only wakes for the next bird or the next date check. On slow devices set `fps: 30` or lower the intensity.
 
+## Changelog
+
+- **1.0.1** — More natural perched birds: crouched posture with toes gripping the card edge, a soft contact shadow, gentle breathing and the odd feather-shake, soft top lighting instead of an outline, and a front-facing spotted owlet that swivels and tilts its head, bobs and blinks slowly.
+- **1.0.0** — First release.
+
 ## Credits
 
 Bird species and behaviour are drawn from common Indian birds; festival dates from the Hindu panchang.
