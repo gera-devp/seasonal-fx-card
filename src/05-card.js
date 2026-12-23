@@ -120,8 +120,8 @@ const EDITOR_SECTIONS = [
       ['bird_intensity', 'range', 'How often birds visit', { min: 1, max: 10, step: 1 }],
       ['bird_size', 'range', 'Bird size', { min: 0.5, max: 2, step: 0.1 }],
       ['birds_on_festivals', 'bool', 'Birds on festival days'],
-      ['owls_at_night', 'bool', 'Spotted owlets at night'],
-      ['hint_birds', 'hint', 'Twelve Indian birds visit by time of day (koels and bulbuls at dawn, swallows at dusk, owlets at night, using sun.sun). They stay away while fireworks are on.'],
+      ['owls_at_night', 'bool', 'Owls and night birds after dark'],
+      ['hint_birds', 'hint', 'Nineteen Indian birds visit by time of day, using sun.sun: koels and bulbuls at dawn, swallows at dusk, nightjars and night herons after sunset, and five kinds of owl, nightjars and stone-curlews at night. They stay away while fireworks are on.'],
     ],
   },
   {

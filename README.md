@@ -25,10 +25,15 @@ Festival animations, family birthdays and natural Indian birds drawn **over your
   - Good Friday: kept quiet, with a candle and a few slow white petals.
   - New Year: fireworks and confetti that lands on the cards.
 - **Family birthdays**: bunting, a "Happy 30th Birthday, Asha!" banner with their photo, balloons tied to cards, confetti and party poppers. Set the date (with or without the year), or use an input_boolean or calendar to say when.
-- **Natural birds**: twelve Indian species (common myna, red-vented bulbul, purple sunbird, rose-ringed parakeet, hoopoe, green bee-eater, white-throated kingfisher, black drongo, barn swallow, Asian koel, Indian robin and spotted owlet).
+- **Natural birds**: nineteen Indian species.
+  - Day: common myna, red-vented bulbul, purple sunbird, rose-ringed parakeet, hoopoe, green bee-eater, white-throated kingfisher, black drongo, barn swallow, Asian koel and Indian robin.
+  - Night: spotted owlet, barn owl, Indian scops owl, brown hawk-owl, Indian eagle-owl, Indian nightjar, black-crowned night heron and Indian stone-curlew.
+  - Owls perch facing you. The barn owl sways its head, the scops owl stretches tall with its ear tufts up, and the hawk-owl looks around quickly. The nightjar lies flat along the card edge and opens its wide gape, the night heron sits hunched, and the stone-curlew walks a few steps and freezes.
+
+    ![Night birds: spotted owlet, barn owl, scops owl, hawk-owl, eagle-owl, nightjar, night heron, stone-curlew](images/night-birds.png)
   - **Flight**: each species flies its own way. Mynas and bulbuls flap and bound, the hoopoe undulates, swallows swoop, the sunbird hovers before landing, and drongos and bee-eaters glide. Wings fold on the upstroke.
   - **Perching**: birds flare to land on card tops (and on the snow, knocking a little off). While perched they hop, look back, flick their tails, preen and blink. The hoopoe raises its crest.
-  - **Time of day**: koels and bulbuls at dawn, swallows at dusk, owlets at night (follows `sun.sun`). Birds stay away while fireworks are on.
+  - **Time of day** (follows `sun.sun`): koels and bulbuls at dawn, swallows at dusk, nightjars and night herons after sunset, owls, nightjars and stone-curlews at night. Birds stay away while fireworks are on.
 - **Intensity sliders**: one for festival effects, one for how often birds visit.
 - **Visual editor** for every setting. Every main switch can also follow a Home Assistant entity, so automations and dashboard buttons can control the card.
 - **Light on the kiosk**: one canvas, frame-rate independent, pauses when the screen is hidden, and stops completely when there is nothing to draw.
@@ -95,7 +100,7 @@ birthdays:
 | `bird_size` | `1` | 0.5–2. |
 | `bird_perch` | `true` | Birds (and Easter butterflies) land on cards. |
 | `birds_on_festivals` | `true` | Birds also visit on festival days. |
-| `owls_at_night` | `true` | Spotted owlets at night. |
+| `owls_at_night` | `true` | Owls and other night birds (nightjars, night herons, stone-curlews) after dark. |
 | `enabled_entity`, `theme_entity`, `intensity_entity`, `birds_entity`, `bird_intensity_entity` | | Optional entities that win over the matching setting (see below). |
 | `debug` | `false` | Small overlay with the theme, frame rate and which cards are decorated. |
 
@@ -154,6 +159,7 @@ Everything is drawn on one transparent canvas above the cards (below dialogs) th
 
 ## Changelog
 
+- **1.1.0** — Seven new night birds: barn owl, Indian scops owl, brown hawk-owl, Indian eagle-owl, Indian nightjar, black-crowned night heron and Indian stone-curlew, each with its own flight and perching behaviour. A new evening set of birds after sunset, and up to two night birds at once at high bird intensity.
 - **1.0.1** — More natural perched birds: crouched posture with toes gripping the card edge, a soft contact shadow, gentle breathing and the odd feather-shake, soft top lighting instead of an outline, and a front-facing spotted owlet that swivels and tilts its head, bobs and blinks slowly.
 - **1.0.0** — First release.
 
