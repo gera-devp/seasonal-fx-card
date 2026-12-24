@@ -27,6 +27,13 @@ class SeasonalOverlay {
     this._onResize = () => { this._resize(); this._scan(); };
     this._onVis = () => this._wake();
     this._fpsN = 0; this._fpsT = 0; this.fps = 0;
+    this._scanPending = false; this._workMs = 0; this._renderer = null;
+    // adaptive frame rate: level 0/1/2 = 60/30/20 fps, remembered across reloads
+    this.perf = { level: 0, n: 0, late: 0, t0: 0, bad: 0, probe: 0, upAt: 0, backoff: 120000, warm: 0, lastRatio: 0 };
+    try {
+      const saved = JSON.parse(localStorage.getItem('seasonal-fx-perf') || 'null');
+      if (saved && Date.now() - saved.t < 86400000) { this.perf.level = clamp(saved.level | 0, 0, 2); this.perf.backoff = clamp(saved.backoff || 120000, 120000, 1800000); }
+    } catch (e) { /* storage unavailable */ }
   }
 
   /* ── instances ── */
@@ -187,6 +194,8 @@ class SeasonalOverlay {
     let s = this.themeKey ? (THEME_LABEL[this.themeKey] + (this.forced ? ' (preview)' : ' today')) : 'No festival today';
     if (this.themeKey === 'birthday' && this.birthdays.length) s += ': ' + this.birthdays.map((b) => b.name).join(' & ');
     s += ' · birds ' + (this.birdsOn ? 'on' : 'off');
+    const f = this._targetFps();
+    if (f < 60) s += ' · ' + f + ' fps' + (this.eff.fps === 'auto' ? ' (auto)' : '');
     return s;
   }
 
@@ -219,9 +228,9 @@ class SeasonalOverlay {
       if (r.width < 70 * s || r.height < 30 * s) continue;
       let cs = this.byEl.get(el);
       if (!cs) {
-        let rad = 12;
-        try { rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; } catch (e) { /* ignore */ }
-        cs = { el, r: null, rad: Math.min(rad, 40), occ: [], d: {}, snow: null, settled: 0, alive: true, seed: hashStr(String(Math.round(r.left)) + ':' + Math.round(r.top)) };
+        let rad = 12, glass = false;
+        try { const st = getComputedStyle(el); rad = parseFloat(st.borderTopLeftRadius) || 0; const bf = st.backdropFilter || st.webkitBackdropFilter; glass = !!bf && bf !== 'none'; } catch (e) { /* ignore */ }
+        cs = { el, r: null, rad: Math.min(rad, 40), glass, occ: [], d: {}, snow: null, settled: 0, alive: true, seed: hashStr(String(Math.round(r.left)) + ':' + Math.round(r.top)) };
         this.byEl.set(el, cs);
       }
       cs.r = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
@@ -380,14 +389,19 @@ class SeasonalOverlay {
   _frame(ts) {
     this.raf = 0;
     if (!this.canvas || document.hidden) return;
-    if (this.eff.fps == 30 && this.last && ts - this.last < 31) { this.raf = requestAnimationFrame(this._fb); return; }
+    const target = this._targetFps();
+    if (target < 55 && this.last && ts - this.last < 1000 / target - 4) { this.raf = requestAnimationFrame(this._fb); return; }
+    const iv = this.last ? ts - this.last : 0;
+    if (!this.last) this.perf.warm = ts + 1500;      // ignore the first moments after waking up
+    else if (ts > this.perf.warm) this._perfSample(iv, target, ts);
+    const w0 = performance.now();
     let dt = this.last ? (ts - this.last) / 1000 : 1 / 60;
     this.last = ts;
     dt = Math.min(dt, 0.05);
     this.t += dt;
     const now = performance.now();
-    if (now - this._scanAt > 3000) this._scan();
-    else if (now - this._rectAt > 250) this._updateRects();
+    if (now - this._scanAt > 3000) this._idleScan();
+    if (now - this._rectAt > 250) this._updateRects();
     if (now - this._evalAt > 20000) { this._evaluate(); if (!this.canvas) return; }
     this._updateWind(dt);
     const ctx = this.ctx;
@@ -400,6 +414,7 @@ class SeasonalOverlay {
     const quietSky = this.theme && this.theme.fireworksNow && this.theme.fireworksNow(this);
     this.birds.update(dt, this.t, this.birdsOn && !quietSky);
     this.birds.draw(ctx);
+    this._workMs += ((performance.now() - w0) - this._workMs) * 0.05;
     if (this.eff.debug) this._drawDebug(ctx, dt);
     // keep running while something is on screen; otherwise sleep until the next bird is due
     if (this.theme || this.birds.busy()) { this.raf = requestAnimationFrame(this._fb); return; }
@@ -411,16 +426,75 @@ class SeasonalOverlay {
     }
   }
 
+  _idleScan() {
+    if (this._scanPending) return;
+    this._scanPending = true;
+    const run = () => { this._scanPending = false; if (this.canvas) this._scan(); };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1000 }); else setTimeout(run, 0);
+  }
+
+  _targetFps() {
+    const f = this.eff.fps;
+    if (f === 'auto' || f == null || f === '') return [60, 30, 20][this.perf.level];
+    const n = Number(f);
+    return n > 0 ? clamp(n, 10, 60) : 60;
+  }
+
+  // Watch how often frames arrive late. If the browser keeps missing frames (a busy GPU redrawing
+  // blurred glass cards under the overlay is the usual reason), drop to a lower frame rate; now and
+  // then try one step up again, backing off longer each time that fails.
+  _perfSample(iv, target, ts) {
+    const P = this.perf;
+    if (this.eff.fps !== 'auto' && this.eff.fps != null && this.eff.fps !== '') return;
+    if (iv > 250) { P.n = 0; P.late = 0; P.t0 = ts; return; }   // a pause (tab switch, sleep) isn't a slow frame
+    P.n++;
+    if (iv > (1000 / target) * 1.4) P.late++;
+    if (!P.t0) P.t0 = ts;
+    if (ts - P.t0 < 2000 || P.n < 10) return;
+    const ratio = P.late / P.n, now = Date.now(), was = P.level;
+    P.lastRatio = ratio; P.n = 0; P.late = 0; P.t0 = ts;
+    P.bad = ratio > 0.2 ? P.bad + 1 : 0;
+    if (P.probe > 0) {
+      P.probe--;
+      if (P.bad) { P.level = Math.min(2, P.level + 1); P.backoff = Math.min(P.backoff * 2, 1800000); P.probe = 0; P.bad = 0; P.upAt = now + P.backoff; }
+      else if (!P.probe) P.upAt = now + P.backoff;
+    } else if (P.bad >= 2 && P.level < 2) { P.level++; P.bad = 0; P.upAt = now + P.backoff; }
+    else if (P.level > 0 && ratio < 0.05 && now > P.upAt) { P.level--; P.probe = 2; P.bad = 0; }
+    if (P.level !== was) {
+      try { localStorage.setItem('seasonal-fx-perf', JSON.stringify({ level: P.level, backoff: P.backoff, t: now })); } catch (e) { /* ignore */ }
+      if (this.eff.debug) console.info('[seasonal-fx] frame rate ' + [60, 30, 20][was] + ' → ' + [60, 30, 20][P.level] + ' fps (late frames ' + Math.round(ratio * 100) + '%)');
+    }
+  }
+
+  _rendererName() {
+    if (this._renderer != null) return this._renderer;
+    let r = 'unknown';
+    try {
+      const gl = document.createElement('canvas').getContext('webgl');
+      const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      if (ext) r = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+      else if (!gl) r = 'no WebGL';
+      const lose = gl && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    } catch (e) { /* ignore */ }
+    const sw = r.match(/swiftshader|llvmpipe|softpipe|software/i);
+    r = sw ? 'SOFTWARE (' + sw[0] + ') — no GPU acceleration' : r.replace(/^ANGLE \((.*)\)$/, '$1');
+    return (this._renderer = r.slice(0, 64));
+  }
+
   _drawDebug(ctx, dt) {
     this._fpsN++; this._fpsT += dt;
     if (this._fpsT >= 1) { this.fps = Math.round(this._fpsN / this._fpsT); this._fpsN = 0; this._fpsT = 0; }
     ctx.save();
     ctx.font = '12px monospace';
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(8, this.H - 58, 340, 50);
+    const P = this.perf, auto = this.eff.fps === 'auto' || this.eff.fps == null || this.eff.fps === '';
+    const glass = this.cards.filter((c) => c.glass).length;
+    ctx.fillRect(8, this.H - 94, 470, 86);
     ctx.fillStyle = '#9fe870';
-    ctx.fillText('seasonal-fx ' + VERSION + ' · ' + (this.themeKey || 'none') + (this.evening ? ' · evening' : '') + ' · ' + this.fps + ' fps', 14, this.H - 40);
-    ctx.fillText('cards ' + this.cards.length + ' · decorated ' + this.decorated.length + ' · birds ' + this.birds.birds.length + ' · wind ' + this.wind.toFixed(0), 14, this.H - 22);
+    ctx.fillText('seasonal-fx ' + VERSION + ' · ' + (this.themeKey || 'none') + (this.evening ? ' · evening' : '') + ' · ' + this.fps + ' fps', 14, this.H - 76);
+    ctx.fillText('target ' + this._targetFps() + ' fps (' + (auto ? 'auto' : 'fixed') + ') · late frames ' + Math.round(P.lastRatio * 100) + '% · draw ' + this._workMs.toFixed(1) + ' ms', 14, this.H - 58);
+    ctx.fillText('cards ' + this.cards.length + ' (glass ' + glass + ') · decorated ' + this.decorated.length + ' · birds ' + this.birds.birds.length + ' · ' + this.W + '×' + this.H + ' @' + this.dpr, 14, this.H - 40);
+    ctx.fillText('GPU ' + this._rendererName(), 14, this.H - 22);
     ctx.strokeStyle = 'rgba(159,232,112,0.6)';
     for (const cs of this.decorated) ctx.strokeRect(cs.r.left + 0.5, cs.r.top + 0.5, cs.r.width - 1, cs.r.height - 1);
     ctx.restore();

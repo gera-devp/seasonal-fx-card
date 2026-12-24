@@ -100,7 +100,7 @@ const EDITOR_SECTIONS = [
       ['intensity', 'range', 'Festival intensity', { min: 1, max: 10, step: 1 }],
       ['max_cards', 'number', 'Cards to decorate', { min: 0, max: 20 }],
       ['evening_hour', 'number', 'Evening starts at (hour, 0–23)', { min: 0, max: 23 }],
-      ['fps', 'select', 'Frame rate', [['60', '60 fps (smooth)'], ['30', '30 fps (lighter on CPU)']]],
+      ['fps', 'select', 'Frame rate', [['auto', 'Auto (steps down if the screen stutters)'], ['60', '60 fps'], ['30', '30 fps (lighter)'], ['20', '20 fps (lightest)']]],
       ['min_width', 'number', 'Hide below screen width (px, 0 = never)', { min: 0, max: 4000, step: 10 }],
       ['reduced_motion', 'bool', 'Pause when the device asks for reduced motion'],
       ['hint_general', 'hint', 'Intensity changes how much falls and floats. Fireworks only fill the sky in the evening (Diwali, New Year).'],
@@ -286,7 +286,7 @@ class SeasonalFxCardEditor extends HTMLElement {
     let v;
     if (el.type === 'checkbox') v = el.checked;
     else if (el.type === 'number' || el.type === 'range') v = el.value === '' ? '' : Number(el.value);
-    else if (key === 'fps') v = Number(el.value);
+    else if (key === 'fps') v = el.value === 'auto' ? 'auto' : Number(el.value);
     else v = el.value.trim();
     const pi = el.dataset.person;
     if (pi != null) {

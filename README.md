@@ -86,7 +86,7 @@ birthdays:
 | `card_effects` | `true` | Snow, diyas, garlands, eggs and petals on your cards. Off = sky effects only. |
 | `max_cards` | `4` | How many cards get decorations (wider cards are picked first; the choice stays the same all day). |
 | `evening_hour` | `18` | Evening extras (Diwali fireworks, Dussehra embers, more New Year fireworks) run from this hour until 5 am. |
-| `fps` | `60` | `30` halves the drawing work on slow devices. |
+| `fps` | `auto` | `auto` watches for late frames and steps down 60 → 30 → 20 fps when the screen can't keep up, then tries a step up again later. Or fix it at `60`, `30` or `20`. |
 | `min_width` | `0` | Hide the effects on screens narrower than this (px), e.g. `900` to keep phones clean. |
 | `reduced_motion` | `true` | Pause when the device asks for reduced motion. |
 | `show_<festival>` | `true` | Turn single festivals off, e.g. `show_valentine: false`. |
@@ -155,10 +155,17 @@ For example, an automation can turn effects down at night by setting `input_numb
 
 ## Performance
 
-Everything is drawn on one transparent canvas above the cards (below dialogs) that ignores taps. Particle counts follow the intensity, near snowflakes use a pre-rendered soft sprite, and fireworks use additive blending. The card finds your cards every 3 seconds and follows their positions four times a second. When no festival is on and no bird is visible, the animation loop stops and only wakes for the next bird or the next date check. On slow devices set `fps: 30` or lower the intensity.
+Everything is drawn on one transparent canvas above the cards (below dialogs) that ignores taps. Particle counts follow the intensity, near snowflakes use a pre-rendered soft sprite, and fireworks use additive blending. The card finds your cards every 3 seconds and follows their positions four times a second. When no festival is on and no bird is visible, the animation loop stops and only wakes for the next bird or the next date check.
+
+### Smoothness on glass dashboards
+
+If your cards use `backdrop-filter: blur(...)` (glassmorphism), the browser has to redo every blur each time the overlay changes, because the blur shows what's behind each card. With snow falling 60 times a second over a dozen blurred cards, a small kiosk GPU can run out of time and the whole dashboard stutters. The default `fps: auto` handles this: it notices late frames and drops to 30 or 20 fps, which halves or thirds that work, and it remembers the setting across reloads.
+
+To see what's happening, turn on `debug: true`. The overlay then shows the target and actual frame rate, the share of late frames, the card's own drawing time, how many cards are glass, and which GPU the browser uses. If it says **SOFTWARE**, Chromium isn't using the graphics chip at all. Check `chrome://gpu`, and try starting Chromium with `--ignore-gpu-blocklist --enable-gpu-rasterization`; that helps the whole dashboard, not just this card. Lowering `intensity` or `max_cards` also helps a little.
 
 ## Changelog
 
+- **1.1.1** — Smoother on glass (blurred) dashboards: the new default `fps: auto` steps down to 30 or 20 fps when frames arrive late and steps back up when there's room. Card scans run in idle time instead of inside animation frames. The debug display now shows late frames, drawing time, glass cards and the GPU in use.
 - **1.1.0** — Seven new night birds: barn owl, Indian scops owl, brown hawk-owl, Indian eagle-owl, Indian nightjar, black-crowned night heron and Indian stone-curlew, each with its own flight and perching behaviour. A new evening set of birds after sunset, and up to two night birds at once at high bird intensity.
 - **1.0.1** — More natural perched birds: crouched posture with toes gripping the card edge, a soft contact shadow, gentle breathing and the odd feather-shake, soft top lighting instead of an outline, and a front-facing spotted owlet that swivels and tilts its head, bobs and blinks slowly.
 - **1.0.0** — First release.
