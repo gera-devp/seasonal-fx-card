@@ -3,7 +3,7 @@
  * Festival overlays, family birthdays and natural Indian birds on top of your dashboard.
  * https://github.com/gera-devp/seasonal-fx-card — MIT licence
  */
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const ELEMENT = 'seasonal-fx-card';
 const EDITOR = 'seasonal-fx-card-editor';
 
@@ -255,7 +255,7 @@ class SeasonalOverlay {
     // adaptive frame rate: level 0/1/2 = 60/30/20 fps, remembered across reloads
     this.perf = { level: 0, n: 0, late: 0, t0: 0, bad: 0, probe: 0, upAt: 0, backoff: 120000, warm: 0, lastRatio: 0 };
     try {
-      const saved = JSON.parse(localStorage.getItem('seasonal-fx-perf') || 'null');
+      const saved = JSON.parse(localStorage.getItem('seasonal-fx-perf-v2') || 'null');
       if (saved && Date.now() - saved.t < 86400000) { this.perf.level = clamp(saved.level | 0, 0, 2); this.perf.backoff = clamp(saved.backoff || 120000, 120000, 1800000); }
     } catch (e) { /* storage unavailable */ }
   }
@@ -608,11 +608,20 @@ class SeasonalOverlay {
   _wake() {
     clearTimeout(this.idleTimer); this.idleTimer = 0;
     if (!this.canvas || document.hidden) { cancelAnimationFrame(this.raf); this.raf = 0; return; }
+    // the running frame schedules (or ends) the loop itself; waking from inside it would start a second loop
+    if (this._inFrame) return;
     if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(this._fb); }
   }
   _frame(ts) {
+    // one loop only: a second callback in the same display frame is a stray duplicate and ends here
+    if (ts === this._frameTs) return;
+    this._frameTs = ts;
     this.raf = 0;
     if (!this.canvas || document.hidden) return;
+    this._inFrame = true;
+    try { this._frameBody(ts); } finally { this._inFrame = false; }
+  }
+  _frameBody(ts) {
     const target = this._targetFps();
     if (target < 55 && this.last && ts - this.last < 1000 / target - 4) { this.raf = requestAnimationFrame(this._fb); return; }
     const iv = this.last ? ts - this.last : 0;
@@ -685,7 +694,7 @@ class SeasonalOverlay {
     } else if (P.bad >= 2 && P.level < 2) { P.level++; P.bad = 0; P.upAt = now + P.backoff; }
     else if (P.level > 0 && ratio < 0.05 && now > P.upAt) { P.level--; P.probe = 2; P.bad = 0; }
     if (P.level !== was) {
-      try { localStorage.setItem('seasonal-fx-perf', JSON.stringify({ level: P.level, backoff: P.backoff, t: now })); } catch (e) { /* ignore */ }
+      try { localStorage.setItem('seasonal-fx-perf-v2', JSON.stringify({ level: P.level, backoff: P.backoff, t: now })); } catch (e) { /* ignore */ }
       if (this.eff.debug) console.info('[seasonal-fx] frame rate ' + [60, 30, 20][was] + ' → ' + [60, 30, 20][P.level] + ' fps (late frames ' + Math.round(ratio * 100) + '%)');
     }
   }

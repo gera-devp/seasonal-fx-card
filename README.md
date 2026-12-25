@@ -165,6 +165,7 @@ To see what's happening, turn on `debug: true`. The overlay then shows the targe
 
 ## Changelog
 
+- **1.1.2** — Fixes the animation getting jerky after a few minutes. Every 20 seconds the card started an extra animation loop, so after five minutes about 15 loops were drawing the same frames. Now only one loop ever runs, and a stray duplicate stops itself. Frame rates saved by earlier versions are ignored.
 - **1.1.1** — Smoother on glass (blurred) dashboards: the new default `fps: auto` steps down to 30 or 20 fps when frames arrive late and steps back up when there's room. Card scans run in idle time instead of inside animation frames. The debug display now shows late frames, drawing time, glass cards and the GPU in use.
 - **1.1.0** — Seven new night birds: barn owl, Indian scops owl, brown hawk-owl, Indian eagle-owl, Indian nightjar, black-crowned night heron and Indian stone-curlew, each with its own flight and perching behaviour. A new evening set of birds after sunset, and up to two night birds at once at high bird intensity.
 - **1.0.1** — More natural perched birds: crouched posture with toes gripping the card edge, a soft contact shadow, gentle breathing and the odd feather-shake, soft top lighting instead of an outline, and a front-facing spotted owlet that swivels and tilts its head, bobs and blinks slowly.
