@@ -3,7 +3,7 @@
  * Festival overlays, family birthdays and natural Indian birds on top of your dashboard.
  * https://github.com/gera-devp/seasonal-fx-card — MIT licence
  */
-const VERSION = '1.1.2';
+const VERSION = '1.2.0';
 const ELEMENT = 'seasonal-fx-card';
 const EDITOR = 'seasonal-fx-card-editor';
 
@@ -21,6 +21,9 @@ const DEFAULTS = {
   card_effects: true,
   max_cards: 4,
   evening_hour: 18,
+  stories: false,        // short bird scenes now and then
+  story_every: 15,       // minutes between scenes
+  stories_entity: '',
   fps: 'auto',          // 'auto' steps down 60 → 30 → 20 fps when the screen can't keep up; or a fixed 60 / 30 / 20
   min_width: 0,
   reduced_motion: true,

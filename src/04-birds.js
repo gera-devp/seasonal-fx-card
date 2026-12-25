@@ -318,6 +318,53 @@ class Bird {
     this.tuftT = rand(2, 6); this.tuftTarget = 0.7; this.tuftUp = 0.7;
     this.stretchT = rand(6, 14); this.stretchHold = 0; this.stretchA = 0; this.squint = 0;
     this.gapeT = rand(4, 12); this.gape = 0; this.gapeA = 0; this.walkPh = 0; this.jinkT = rand(0.3, 1);
+    // set by bird stories: the scene steers this bird and poses it
+    this.story = null; this.puff = 0; this.bowA = 0; this.sink = 0; this.nuzzle = 0; this.carry = null; this.lookAt = null; this.spdK = 1; this.forceFlap = false;
+  }
+
+  /* ── steering for bird stories ── */
+  lift(up) {
+    if (this.state === 'fly') return;
+    const s = this.fx.s, sp = this.sp;
+    this._snowPuff(4);
+    if (this.front) { const p = this._perchPoint(); if (p) { this.x = p.x; this.y = p.y; } this.front = false; this.frontK = 0; }
+    this.footX = null; this.hop = null;
+    this.fx.release(this);
+    this.state = 'fly'; this.goal = null; this.way = [];
+    this.vx = this.dir * sp.fl.speed * s * 0.35; this.vy = -sp.fl.speed * s * (up || 0.6);
+    this.flapping = true; this.gliding = false; this.cyc = rand(4, 7) / sp.fl.hz; this.fold = 0;
+  }
+  perchAt(cs, ox) {
+    const fx = this.fx, s = fx.s;
+    if (this.state !== 'fly') this.lift();
+    fx.release(this);
+    this.goal = { type: 'perch', cs, ox }; this.way = [];
+    fx.occupy(cs, ox - this.L * 0.5, ox + this.L * 0.5, this);
+    const tx = cs.r.left + ox, ty = cs.r.top, side = tx >= this.x ? 1 : -1;
+    if (Math.abs(tx - this.x) > 260 * s) this.way.push([lerp(this.x, tx, 0.5), Math.min(this.y, ty) - rand(40, 100) * s]);
+    this.way.push([tx - side * rand(40, 70) * s, ty - rand(30, 55) * s]);
+  }
+  flyTo(x, y) { if (this.state !== 'fly') this.lift(); this.goal = { type: 'point', x, y }; this.way = []; }
+  storyHop(dx, dur) {
+    const g = this.goal;
+    if (this.state !== 'perched' || !g || g.type !== 'perch') return;
+    this.hop = { from: g.ox, to: g.ox + dx, t: 0, d: dur || 0.22 };
+    if (Math.abs(dx) > 1) this.dir = dx > 0 ? 1 : -1;
+  }
+  _calm() { this.story = null; this.lookAt = null; this.puff = 0; this.bowA = 0; this.sink = 0; this.nuzzle = 0; this.carry = null; this.spdK = 1; this.forceFlap = false; }
+  flee(fromX) {
+    const sp = this.sp, s = this.fx.s;
+    this._calm();
+    if (this.state !== 'fly') this.lift(0.95);
+    this.dir = this.x >= fromX ? 1 : -1;
+    this.vx = this.dir * sp.fl.speed * s * 0.8;
+    this.goal = null; this.plan(false);
+  }
+  storyDone(leaveNow) {
+    this._calm();
+    if (leaveNow) this.leave();
+    else if (this.state === 'perched' || this.state === 'land') this.perchT = rand(4, 12);
+    else if (!this.goal || this.goal.type === 'point') { this.goal = null; this.way = []; this.plan(false); }
   }
 
   plan(allowPerch) {
@@ -409,7 +456,7 @@ class Bird {
     }
     if (tx == null) { tx = this.x + this.dir * 200 * s; ty = this.y; }
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy) || 1;
-    let spd = fl.speed * s * this.speedMul;
+    let spd = fl.speed * s * this.speedMul * this.spdK;
     const finalApproach = this.goal && this.goal.type === 'perch' && !this.way.length;
     if (finalApproach) spd *= clamp(d / (180 * s), 0.28, 1);
     if (fl.style === 'hover' && finalApproach && d < 90 * s) spd *= 0.6;
@@ -449,7 +496,7 @@ class Bird {
         break;
       default: this.flapping = true;
     }
-    if (finalApproach) this.flapping = true;
+    if (finalApproach || this.forceFlap) this.flapping = true;
     if (this.goal && this.goal.type !== 'exit' && this.y < 26 * s) this.vy += (26 * s - this.y) * 5 * dt;
     if (this.y > fx.H * 0.88) this.vy -= (this.y - fx.H * 0.88) * 5 * dt;
     this.x += this.vx * dt; this.y += this.vy * dt;
@@ -491,7 +538,7 @@ class Bird {
     this.y = lerp(this.landFrom[1], p.y, e) - Math.sin(u * Math.PI) * 6 * s;
     if (u >= 1) {
       this.state = 'perched';
-      this.perchT = rand(this.sp.perch.t[0], this.sp.perch.t[1]);
+      this.perchT = this.story ? 1e9 : rand(this.sp.perch.t[0], this.sp.perch.t[1]);
       this.vx = 0; this.vy = 0;
       this._snowPuff(4);
     }
@@ -514,7 +561,7 @@ class Bird {
     const pp = this._perchPoint(), ft = this._perchFoot();
     this.footX = ft.x; this.footY = ft.y; this.hopLift = clamp(-hy / (6 * s), 0, 1);
     if (sp.perch.owl) { this.front = true; this.frontK = Math.min(1, this.frontK + dt * 4); this.x = ft.x; this.y = ft.y; }
-    else { this.x = pp.x; this.y = pp.y + hy; }
+    else { this.x = pp.x; this.y = pp.y + hy + this.sink; }
     this.breathPh += dt * (sp.perch.owl ? 1.6 : 2.6);
     this.ruffleT -= dt;
     if (this.ruffleT <= 0) { this.ruffle = 0.35; this.ruffleT = rand(8, 22); }
@@ -522,7 +569,8 @@ class Bird {
     if (sp.perch.owl) {
       const F = sp.front || {};
       this.turnT -= dt;
-      if (this.turnT <= 0) { this.turnTarget = pick([-1, -0.6, 0, 0, 0, 0.55, 1]); this.turnT = F.quick ? rand(0.5, 2.2) : rand(1.2, 4.5); }
+      if (this.lookAt) { this.turnTarget = clamp((this.lookAt.x - this.x) / (this.L * 2.5), -1, 1); this.turnT = 0.5; }
+      else if (this.turnT <= 0) { this.turnTarget = pick([-1, -0.6, 0, 0, 0, 0.55, 1]); this.turnT = F.quick ? rand(0.5, 2.2) : rand(1.2, 4.5); }
       this.turn += (this.turnTarget - this.turn) * Math.min(1, dt * (F.quick ? 10 : 7));
       if (F.sway) {
         // barn owls sway the head side to side to judge distance
@@ -546,7 +594,8 @@ class Bird {
         this.tuftUp += ((this.stretchA > 0.3 ? 1 : this.tuftTarget) - this.tuftUp) * Math.min(1, dt * 3);
       }
       this.tiltT -= dt;
-      if (this.tiltT <= 0) { this.tiltTarget = Math.random() < 0.45 ? rand(-0.38, 0.38) : 0; this.tiltT = rand(1.5, 4.5); }
+      if (this.lookAt) { this.tiltTarget = clamp((this.lookAt.x - this.x) / (this.L * 9), -0.4, 0.4); this.tiltT = 0.5; }
+      else if (this.tiltT <= 0) { this.tiltTarget = Math.random() < 0.45 ? rand(-0.38, 0.38) : 0; this.tiltT = rand(1.5, 4.5); }
       this.tilt += (this.tiltTarget - this.tilt) * Math.min(1, dt * 4);
       this.bobT -= dt;
       if (this.bobT <= 0) { this.bobA = 1; this.bobT = rand(6, 16); }
@@ -579,7 +628,8 @@ class Bird {
     if (this.preen > 0) this.preen -= dt;
     this.preenA = this.preen > 0 ? Math.min(1, Math.min(this.preen, 1.3 - this.preen) * 5) : 0;
     if (sp.perch.crest) { this.crestT -= dt; if (this.crestT <= 0) { this.crestUp = 1.6; this.crestT = rand(4, 10); } if (this.crestUp > 0) this.crestUp -= dt; this.crest += ((this.crestUp > 0 ? 1 : 0) - this.crest) * Math.min(1, dt * 6); }
-    if ((sp.perch.hop || sp.perch.walk) && !this.hop && this.preen <= 0) {
+    if (this.lookAt && !this.hop && !sp.perch.owl) { const dx = this.lookAt.x - this.x; if (Math.abs(dx) > 4) this.dir = dx > 0 ? 1 : -1; this.look = 1; }
+    if ((sp.perch.hop || sp.perch.walk) && !this.hop && this.preen <= 0 && !this.story) {
       this.hopT -= dt;
       if (this.hopT <= 0) {
         const walk = !!sp.perch.walk;
@@ -591,9 +641,8 @@ class Bird {
         if (to > m && to < g.cs.r.width - m && free) { this.dir = dirH; this.hop = { from: g.ox, to, t: 0, d: walk ? Math.abs(to - g.ox) / (this.L * 0.9) : 0.22, walk }; }
       }
     }
-    if (!this.hop && !sp.perch.owl && !sp.perch.low && Math.random() < dt * 0.05) this.dir = -this.dir;
-    this.perchT -= dt;
-    if (this.perchT <= 0) this.takeoff(true);
+    if (!this.hop && !sp.perch.owl && !sp.perch.low && !this.story && Math.random() < dt * 0.05) this.dir = -this.dir;
+    if (!this.story) { this.perchT -= dt; if (this.perchT <= 0) this.takeoff(true); }
   }
 
   _anim(dt, t) {
@@ -601,7 +650,7 @@ class Bird {
     let target = 0;
     if (this.state === 'perched') {
       this.wa = 0; this.fold = 1; this.legs = 1;
-      target = this.sp.perch.pitch;
+      target = this.sp.perch.pitch + this.bowA;
     } else if (this.state === 'land') {
       this.ph += TAU * fl.hz * 1.3 * dt;
       this.wa = 0.95 + 0.38 * Math.sin(this.ph); this.wf = 1; this.fold = 0;
@@ -820,9 +869,9 @@ function birdHead(ctx, b) {
   const sp = b.sp, H = sp.head, E = sp.eye, K = sp.beak;
   const hr = H.r, hx = H.x != null ? H.x : 0.26, hy = H.y != null ? H.y : -0.13;
   ctx.save();
-  const pa = b.preenA || 0;
-  ctx.translate(hx - 0.12 * pa, hy + 0.1 * pa);
-  ctx.rotate(1.1 * pa + (b.state === 'perched' ? H.rot || 0 : 0));
+  const pa = b.preenA || 0, nz = b.nuzzle || 0;
+  ctx.translate(hx - 0.12 * pa + 0.1 * nz, hy + 0.1 * pa + 0.07 * nz);
+  ctx.rotate(1.1 * pa + 0.45 * nz + (b.state === 'perched' ? H.rot || 0 : 0));
   if (b.look < 0) ctx.scale(-1, 1);
   const marks = H.marks || [];
   const fl = H.flat || 1;
@@ -926,6 +975,14 @@ function birdHead(ctx, b) {
   ctx.closePath();
   ctx.fill();
   if (K.tip) { ctx.save(); ctx.clip(); ctx.fillStyle = K.tip; ctx.fillRect(bx + len * 0.55, by - 0.1, len, 0.2); ctx.restore(); }
+  if (b.carry === 'twig') {
+    ctx.strokeStyle = '#7a5a36'; ctx.lineWidth = 0.022;
+    ctx.beginPath(); ctx.moveTo(bx + len * 0.7 - 0.16, by + 0.02); ctx.lineTo(bx + len * 0.7 + 0.2, by + 0.045); ctx.moveTo(bx + len * 0.7 + 0.06, by + 0.035); ctx.lineTo(bx + len * 0.7 + 0.13, by - 0.02); ctx.stroke();
+  } else if (b.carry === 'worm') {
+    const w = Math.sin((b.ph || 0) * 1.7 + (b.fx ? b.fx.t * 9 : 0)) * 0.03;
+    ctx.strokeStyle = '#8bc34a'; ctx.lineWidth = 0.034;
+    ctx.beginPath(); ctx.moveTo(bx + len * 0.75, by + 0.01); ctx.quadraticCurveTo(bx + len * 0.75 + 0.05 + w, by + 0.08, bx + len * 0.75 - 0.01 - w, by + 0.15); ctx.stroke();
+  }
   if (K.type !== 'owl' && K.type !== 'hook' && K.type !== 'gape') { ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.006; ctx.beginPath(); ctx.moveTo(bx, by + 0.002); ctx.lineTo(bx + len * 0.7, by + (K.type === 'curved' ? len * 0.12 : 0.003)); ctx.stroke(); }
   // eye
   const ex = hr * (sp.perch.owl ? 0.42 : 0.36), ey = -hr * (sp.perch.owl ? 0.02 : 0.12), er = E.size;
@@ -1142,6 +1199,7 @@ function drawBird(ctx, b) {
     const br = Math.sin(b.breathPh || 0), sh = b.ruffle > 0 ? Math.sin(b.ruffle * 45) * 0.05 * (b.ruffle / 0.35) : 0;
     ctx.scale(1 + br * 0.008 + sh, 1 + br * 0.014 - sh * 0.6);
   }
+  if (b.puff) ctx.scale(1 + 0.16 * b.puff, 1 + 0.12 * b.puff);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const flying = b.state !== 'perched';
   const open = flying && b.fold < 0.5;
@@ -1177,8 +1235,15 @@ class BirdSystem {
     return 'day';
   }
   _interval() { const bi = clamp(this.fx.eff.bird_intensity, 1, 10); return lerp(80, 10, (bi - 1) / 9) * rand(0.6, 1.4); }
+  make(name, o) {
+    const sp = SPECIES[name];
+    if (!sp) return null;
+    const b = new Bird(this, sp, Object.assign({ fromLeft: Math.random() < 0.5, y: rand(0.12, 0.4) * this.fx.H }, o || {}));
+    this.birds.push(b);
+    return b;
+  }
   update(dt, t, allowed) {
-    if (allowed) {
+    if (allowed && !(this.fx.stories && this.fx.stories.ep)) {
       this.next -= dt;
       if (this.next <= 0) { this.next = this._interval(); this._spawn(); }
     }

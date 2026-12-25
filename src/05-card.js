@@ -117,11 +117,15 @@ const EDITOR_SECTIONS = [
     title: 'Birds', fields: [
       ['birds', 'bool', 'Birds'],
       ['bird_perch', 'bool', 'Birds perch on cards'],
-      ['bird_intensity', 'range', 'How often birds visit', { min: 1, max: 10, step: 1 }],
+      ['bird_intensity', 'range', 'How often birds visit (1 = rare, 10 = often)', { min: 1, max: 10, step: 1 }],
       ['bird_size', 'range', 'Bird size', { min: 0.5, max: 2, step: 0.1 }],
       ['birds_on_festivals', 'bool', 'Birds on festival days'],
       ['owls_at_night', 'bool', 'Owls and night birds after dark'],
+      ['stories', 'bool', 'Bird stories'],
+      ['story_every', 'range', 'Minutes between stories', { min: 3, max: 60, step: 1 }],
+      ['story_now', 'action', 'Play a story now', 'story'],
       ['hint_birds', 'hint', 'Nineteen Indian birds visit by time of day, using sun.sun: koels and bulbuls at dawn, swallows at dusk, nightjars and night herons after sunset, and five kinds of owl, nightjars and stone-curlews at night. They stay away while fireworks are on.'],
+      ['hint_stories', 'hint', 'Bird stories are little scenes that play now and then: two mynas squabbling, a bulbul building a nest until the eggs hatch, a cat stalking the birds on a card, a drongo chasing a koel, parakeets preening each other, and an owl catching a moth at night. Only one plays at a time, and nothing runs between them.'],
     ],
   },
   {
@@ -131,6 +135,7 @@ const EDITOR_SECTIONS = [
       ['intensity_entity', 'entity', 'Festival intensity (1–10 or 0–100)', 'num'],
       ['birds_entity', 'entity', 'Birds on/off', 'bool'],
       ['bird_intensity_entity', 'entity', 'Bird frequency (1–10 or 0–100)', 'num'],
+      ['stories_entity', 'entity', 'Bird stories on/off', 'bool'],
       ['hint_entities', 'hint', 'Optional. When set, the entity wins over the setting above, so automations and dashboard buttons can change the card.'],
     ],
   },
@@ -185,6 +190,7 @@ class SeasonalFxCardEditor extends HTMLElement {
     const id = prefix + key;
     const dk = ' data-key="' + esc(key) + '"' + (prefix ? ' data-person="' + prefix.split('-')[1] + '"' : '');
     if (type === 'hint') return '<div class="hint">' + esc(label) + '</div>';
+    if (type === 'action') return '<div class="f"><button class="add" data-act="' + esc(extra) + '">' + esc(label) + '</button></div>';
     if (type === 'bool') {
       const on = value == null ? !!DEFAULTS[key] : !!value;
       return '<div class="f b' + (cls === 'wide' ? ' wide' : '') + '"><input type="checkbox" id="' + id + '"' + dk + (on ? ' checked' : '') + '><label for="' + id + '">' + esc(label) + '</label></div>';
@@ -270,6 +276,7 @@ class SeasonalFxCardEditor extends HTMLElement {
     });
     root.querySelectorAll('button[data-act]').forEach((btn) => btn.addEventListener('click', (e) => {
       e.preventDefault();
+      if (btn.dataset.act === 'story') { if (OVERLAY.stories) OVERLAY.stories.play(null, true); return; }
       const list = this._mutable().birthdays;
       if (btn.dataset.act === 'add') {
         const used = new Set(list.map((p) => p.entity));
@@ -314,5 +321,5 @@ if (!window.customCards.some((c) => c.type === ELEMENT)) {
     documentationURL: 'https://github.com/gera-devp/seasonal-fx-card',
   });
 }
-window.SeasonalFx = { VERSION, festivalFor, activeBirthdays, easterSunday, parseBirthDate, normTheme, overlay: OVERLAY, SPECIES, drawBird };
+window.SeasonalFx = { VERSION, festivalFor, activeBirthdays, easterSunday, parseBirthDate, normTheme, overlay: OVERLAY, SPECIES, drawBird, STORIES, __Nest: Nest, __Cat: Cat };
 console.info('%c SEASONAL-FX-CARD %c v' + VERSION + ' ', 'background:#f59e0b;color:#fff;font-weight:700', 'color:#f59e0b');

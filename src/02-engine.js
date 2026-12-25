@@ -86,6 +86,7 @@ class SeasonalOverlay {
     mount.appendChild(wrap);
     this.wrap = wrap; this.canvas = cv; this.ctx = cv.getContext('2d');
     if (!this.birds) this.birds = new BirdSystem(this);
+    if (!this.stories) this.stories = new StorySystem(this);
     window.addEventListener('resize', this._onResize);
     document.addEventListener('visibilitychange', this._onVis);
     // re-check the date once a minute even when nothing is animating (a festival can start at midnight)
@@ -104,6 +105,7 @@ class SeasonalOverlay {
     this.themeKey = null; this.theme = null; this.ts = null;
     this.cards = []; this.decorated = [];
     if (this.birds) this.birds.reset();
+    if (this.stories) this.stories.reset();
   }
   _resize() {
     if (!this.canvas) return;
@@ -129,6 +131,8 @@ class SeasonalOverlay {
     e.intensity = clamp(num(st(c.intensity_entity), +c.intensity || DEFAULTS.intensity), 0, 10);
     e.bird_intensity = clamp(num(st(c.bird_intensity_entity), +c.bird_intensity || DEFAULTS.bird_intensity), 0, 10);
     e.birds = bool(st(c.birds_entity), c.birds !== false);
+    e.stories = bool(st(c.stories_entity), c.stories === true);
+    e.story_every = clamp(+c.story_every || DEFAULTS.story_every, 2, 240);
     e.theme = normTheme(st(c.theme_entity)) || normTheme(c.theme) || 'auto';
     e.bird_size = clamp(+c.bird_size || 1, 0.4, 2.5);
     e.max_cards = clamp(Math.round(+c.max_cards || DEFAULTS.max_cards), 0, 20);
@@ -194,6 +198,7 @@ class SeasonalOverlay {
     let s = this.themeKey ? (THEME_LABEL[this.themeKey] + (this.forced ? ' (preview)' : ' today')) : 'No festival today';
     if (this.themeKey === 'birthday' && this.birthdays.length) s += ': ' + this.birthdays.map((b) => b.name).join(' & ');
     s += ' · birds ' + (this.birdsOn ? 'on' : 'off');
+    if (this.birdsOn && e.stories) s += ' · stories every ' + e.story_every + ' min';
     const f = this._targetFps();
     if (f < 60) s += ' · ' + f + ' fps' + (this.eff.fps === 'auto' ? ' (auto)' : '');
     return s;
@@ -421,16 +426,21 @@ class SeasonalOverlay {
       this.theme.draw(this, this.ts, ctx, this.t);
     }
     const quietSky = this.theme && this.theme.fireworksNow && this.theme.fireworksNow(this);
-    this.birds.update(dt, this.t, this.birdsOn && !quietSky);
+    const birdsOk = this.birdsOn && !quietSky;
+    this.birds.update(dt, this.t, birdsOk);
+    this.stories.update(dt, this.t, birdsOk);
+    this.stories.drawBack(ctx);
     this.birds.draw(ctx);
+    this.stories.drawFront(ctx);
     this._workMs += ((performance.now() - w0) - this._workMs) * 0.05;
     if (this.eff.debug) this._drawDebug(ctx, dt);
     // keep running while something is on screen; otherwise sleep until the next bird is due
-    if (this.theme || this.birds.busy()) { this.raf = requestAnimationFrame(this._fb); return; }
+    if (this.theme || this.birds.busy() || this.stories.busy()) { this.raf = requestAnimationFrame(this._fb); return; }
     ctx.clearRect(0, 0, this.W, this.H);
     if (this.birdsOn) {
-      const ms = Math.max(200, this.birds.next * 1000);
-      this.birds.next = 0;
+      // sleep until the next bird or the next story, whichever is first
+      const ms = Math.max(200, Math.min(this.birds.next * 1000, this.stories.dueMs(), 2e9));
+      this.birds.next = Math.max(0, this.birds.next - ms / 1000);
       this.idleTimer = setTimeout(() => this._wake(), ms);
     }
   }
@@ -504,6 +514,7 @@ class SeasonalOverlay {
     ctx.fillText('target ' + this._targetFps() + ' fps (' + (auto ? 'auto' : 'fixed') + ') · late frames ' + Math.round(P.lastRatio * 100) + '% · draw ' + this._workMs.toFixed(1) + ' ms', 14, this.H - 58);
     ctx.fillText('cards ' + this.cards.length + ' (glass ' + glass + ') · decorated ' + this.decorated.length + ' · birds ' + this.birds.birds.length + ' · ' + this.W + '×' + this.H + ' @' + this.dpr, 14, this.H - 40);
     ctx.fillText('GPU ' + this._rendererName(), 14, this.H - 22);
+    if (this.stories && this.stories.on()) ctx.fillText(this.stories.ep ? 'story: ' + this.stories.label() + ' ' + this.stories.ep.t.toFixed(0) + ' s' : 'next story in ' + Math.round(this.stories.dueMs() / 60000) + ' min', 14, this.H - 112);
     ctx.strokeStyle = 'rgba(159,232,112,0.6)';
     for (const cs of this.decorated) ctx.strokeRect(cs.r.left + 0.5, cs.r.top + 0.5, cs.r.width - 1, cs.r.height - 1);
     ctx.restore();

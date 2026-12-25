@@ -34,6 +34,17 @@ Festival animations, family birthdays and natural Indian birds drawn **over your
   - **Flight**: each species flies its own way. Mynas and bulbuls flap and bound, the hoopoe undulates, swallows swoop, the sunbird hovers before landing, and drongos and bee-eaters glide. Wings fold on the upstroke.
   - **Perching**: birds flare to land on card tops (and on the snow, knocking a little off). While perched they hop, look back, flick their tails, preen and blink. The hoopoe raises its crest.
   - **Time of day** (follows `sun.sun`): koels and bulbuls at dawn, swallows at dusk, nightjars and night herons after sunset, owls, nightjars and stone-curlews at night. Birds stay away while fireworks are on.
+- **Bird stories** (optional, off by default): every so often a short scene plays out on the cards. One scene plays at a time and nothing runs between them.
+  - *Myna squabble*: two mynas puff up and bob at each other, scuffle in the air and lose a feather or two, and the loser flies off.
+  - *Bulbul nest*: a bulbul brings twigs to build a nest, sits, and three eggs appear. They hatch into begging chicks, she feeds them caterpillars, and the fledglings follow her away.
+  - *Cat on the prowl*: a ginger cat climbs up from behind a card, stalks the birds perched there, wiggles and pounces. It misses, the birds scatter, and one scolds it from another card until it gives up.
+  - *Drongo chases a koel*: a drongo dive-bombs a perched koel until it leaves, then chases it off.
+  - *Parakeet pair*: two parakeets preen each other, touch beaks and fly off together.
+  - *Owl and the moth* (night): an owl follows a moth with its head, then swoops for it.
+
+  ![Cat on the prowl: a ginger cat stalks mynas on a snowy card, they scatter and one scolds it from another card](images/story-cat.jpg)
+
+  Scenes match the time of day and fit themselves to the cards on screen. Turn them on with `stories: true`, set how often with `story_every` (minutes), or press **Play a story now** in the editor to see one straight away.
 - **Intensity sliders**: one for festival effects, one for how often birds visit.
 - **Visual editor** for every setting. Every main switch can also follow a Home Assistant entity, so automations and dashboard buttons can control the card.
 - **Light on the kiosk**: one canvas, frame-rate independent, pauses when the screen is hidden, and stops completely when there is nothing to draw.
@@ -101,7 +112,9 @@ birthdays:
 | `bird_perch` | `true` | Birds (and Easter butterflies) land on cards. |
 | `birds_on_festivals` | `true` | Birds also visit on festival days. |
 | `owls_at_night` | `true` | Owls and other night birds (nightjars, night herons, stone-curlews) after dark. |
-| `enabled_entity`, `theme_entity`, `intensity_entity`, `birds_entity`, `bird_intensity_entity` | | Optional entities that win over the matching setting (see below). |
+| `stories` | `false` | Bird stories: a short scene now and then (see Features). |
+| `story_every` | `15` | Minutes between stories (2–240; each gap varies a little). |
+| `enabled_entity`, `theme_entity`, `intensity_entity`, `birds_entity`, `bird_intensity_entity`, `stories_entity` | | Optional entities that win over the matching setting (see below). |
 | `debug` | `false` | Small overlay with the theme, frame rate and which cards are decorated. |
 
 ## Festival dates
@@ -134,7 +147,7 @@ For later years add `extra_dates`, or open an issue. Pongal falls back to 14 Jan
 
 Point any of the `*_entity` options at a helper and it overrides the setting:
 
-- `enabled_entity`, `birds_entity`: `on`/`off` (input_boolean, switch, binary_sensor…).
+- `enabled_entity`, `birds_entity`, `stories_entity`: `on`/`off` (input_boolean, switch, binary_sensor…).
 - `theme_entity`: `auto`, `off` or a festival name (`Diwali`, `Deepavali`, `New Year`…). An input_select works well.
 - `intensity_entity`, `bird_intensity_entity`: a number 1–10, or 0–100 (divided by 10).
 
@@ -165,6 +178,7 @@ To see what's happening, turn on `debug: true`. The overlay then shows the targe
 
 ## Changelog
 
+- **1.2.0** — Bird stories (optional): six short scenes (myna squabble, bulbul nest that hatches, cat on the prowl, drongo chasing a koel, parakeet pair, owl and the moth) that play now and then with the birds on your cards. New options `stories`, `story_every` and `stories_entity`, plus a Play a story now button in the editor. The bird frequency slider now says which way is more often.
 - **1.1.2** — Fixes the animation getting jerky after a few minutes. Every 20 seconds the card started an extra animation loop, so after five minutes about 15 loops were drawing the same frames. Now only one loop ever runs, and a stray duplicate stops itself. Frame rates saved by earlier versions are ignored.
 - **1.1.1** — Smoother on glass (blurred) dashboards: the new default `fps: auto` steps down to 30 or 20 fps when frames arrive late and steps back up when there's room. Card scans run in idle time instead of inside animation frames. The debug display now shows late frames, drawing time, glass cards and the GPU in use.
 - **1.1.0** — Seven new night birds: barn owl, Indian scops owl, brown hawk-owl, Indian eagle-owl, Indian nightjar, black-crowned night heron and Indian stone-curlew, each with its own flight and perching behaviour. A new evening set of birds after sunset, and up to two night birds at once at high bird intensity.
